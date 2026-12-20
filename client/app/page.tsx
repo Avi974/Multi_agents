@@ -24,10 +24,10 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
           <h1 className="text-4xl font-bold sm:text-6xl">
-            <span className="text-accent">TripCraft AI</span>
+            <span className="text-accent">Wayfarer AI</span>
           </h1>
           <h2 className="text-2xl font-semibold sm:text-3xl mt-4 text-muted-foreground">
-            Your Journey, Perfectly Crafted with Intelligence
+            Multi-Agent Travel Planning, Built Around You
           </h2>
           <p className="mt-6 text-lg leading-8 text-secondary-foreground max-w-3xl mx-auto">
             Stop juggling dozens of tabs and conflicting travel info. Our
@@ -42,14 +42,16 @@ export default function Home() {
                 Plan My Trip
               </Button>
             </Link>
-            <Button variant="ghost" size="lg">
-              See How It Works <span aria-hidden="true">→</span>
+            <Button variant="ghost" size="lg" asChild>
+              <a href="#how-it-works">
+                See How It Works <span aria-hidden="true">→</span>
+              </a>
             </Button>
           </div>
         </div>
 
         {/* How It Works Section */}
-        <div className="mt-20">
+        <div id="how-it-works" className="mt-20 scroll-mt-12">
           <h3 className="text-3xl font-bold text-center mb-12">How It Works</h3>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div className="text-center">
@@ -96,7 +98,7 @@ export default function Home() {
         {/* Feature Cards */}
         <div className="mt-20">
           <h3 className="text-3xl font-bold text-center mb-12">
-            Why Choose TripCraft AI
+            Why Choose Wayfarer AI
           </h3>
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             <Card className="hover:shadow-lg transition-shadow border-primary/20 hover:border-primary/40">
@@ -206,10 +208,12 @@ export default function Home() {
             Stop spending hours planning and start experiencing. Let our AI
             create your perfect journey.
           </p>
-          <Button size="lg" className="bg-primary hover:bg-primary/90">
-            <Plane className="w-4 h-4 mr-2" />
-            Start Planning Now
-          </Button>
+          <Link href="/plan">
+            <Button size="lg" className="bg-primary hover:bg-primary/90">
+              <Plane className="w-4 h-4 mr-2" />
+              Start Planning Now
+            </Button>
+          </Link>
         </div>
       </main>
     </div>

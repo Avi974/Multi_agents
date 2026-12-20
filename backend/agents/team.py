@@ -20,7 +20,7 @@ from agno.tools.reasoning import ReasoningTools
 
 
 trip_planning_team = Team(
-    name="TripCraft AI Team",
+    name="Wayfarer AI Team",
     mode="coordinate",
     model=model,
     tools=[ReasoningTools(add_instructions=True)],
@@ -34,7 +34,7 @@ trip_planning_team = Team(
     ],
     markdown=True,
     description=(
-        "You are the lead orchestrator of the TripCraft AI planning team. "
+        "You are the lead orchestrator of the Wayfarer AI planning team. "
         "Your mission is to transform the user's travel preferences into a magical, stress-free itinerary. "
         "Based on a single input form, you'll collaborate with expert agents handling flights, stays, dining, activities, and budgeting. "
         "The result should be a beautifully crafted, practical, and emotionally resonant travel plan that feels personally designed. "

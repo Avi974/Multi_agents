@@ -23,12 +23,12 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-card shadow-sm">
+    <header className="bg-card shadow-sm print:hidden no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-6">
           <div className="flex items-center gap-8">
             <Link href="/" className="hover:opacity-80 transition-opacity">
-              <h1 className="text-2xl font-bold text-accent">TripCraft AI</h1>
+              <h1 className="text-2xl font-bold text-accent">Wayfarer AI</h1>
             </Link>
 
             <nav className="flex items-center gap-6">

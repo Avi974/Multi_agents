@@ -4,8 +4,8 @@
 set -e
 
 # Configuration
-IMAGE_NAME="decipher-backend"
-DOCKER_REGISTRY="mtwn105"
+IMAGE_NAME="wayfarer-backend"
+DOCKER_REGISTRY="avi974"
 VERSION=$(git describe --tags --always)
 
 # Build the Docker image

@@ -1,7 +1,7 @@
 [project]
-name = "agno-hackathon"
+name = "wayfarer-backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "Multi-agent travel planning backend powered by Agno and Sarvam AI"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

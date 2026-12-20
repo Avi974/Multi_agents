@@ -156,7 +156,7 @@ async def generate_travel_plan(request: TravelPlanAgentRequest) -> str:
         await update_trip_plan_status(
             trip_plan_id=trip_plan_id,
             status="processing",
-            current_step="Generating plan with TripCraft AI agents",
+            current_step="Generating plan with Wayfarer AI agents",
         )
 
         last_response_content = ""

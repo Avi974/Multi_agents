@@ -1,10 +1,10 @@
-# TripCraft AI - Agent Architecture
+# Wayfarer AI - Agent Architecture
 
-TripCraft AI uses a sophisticated multi-agent system powered by Agno to create personalized travel experiences. This document explains the different agents and their roles in the system.
+Wayfarer AI uses a multi-agent system powered by Agno and Sarvam AI to create personalized travel experiences. This document explains the different agents and their roles in the system.
 
 ## Team Structure
 
-The system is orchestrated by the "TripCraft AI Team", which coordinates multiple specialized agents to create comprehensive travel plans. The team operates in a coordinated mode, ensuring all aspects of travel planning are handled efficiently.
+The system is orchestrated by the "Wayfarer AI Team", which coordinates multiple specialized agents to create comprehensive travel plans. The team operates in a coordinated mode, ensuring all aspects of travel planning are handled efficiently.
 
 ### Core Team Members
 
@@ -105,4 +105,4 @@ The agent system follows these key principles:
 
 ## Integration
 
-This agent architecture is designed to work seamlessly with the TripCraft AI backend, providing a robust foundation for creating personalized travel experiences that feel both magical and practical.
+This agent architecture is designed to work seamlessly with the Wayfarer AI backend, providing a robust foundation for creating personalized travel experiences that feel both magical and practical.

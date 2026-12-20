@@ -1,58 +1,51 @@
-# ✈️ TripCraft AI
+# Wayfarer AI — Multi-Agent Trip Planner
 
-**Your journey, perfectly crafted with intelligence.**
+A full-stack, multi-agent travel planning platform built by **Avi** that turns a single structured trip brief into a complete day-by-day itinerary, flight shortlist, hotel recommendations, dining guide, and budget optimization.
 
-Travel planning is overwhelming—juggling dozens of tabs, comparing conflicting info, spending hours just to get started. TripCraft AI makes that disappear. It's a multi-agent AI system that turns simple inputs into complete travel itineraries. Describe your ideal trip, and it handles flights, hotels, activities, and budget automatically.
+## Architecture
 
-## 🎯 Goal
+- **Frontend (`client/`)**: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4 + `@tailwindcss/typography`, Better Auth, and Prisma (PostgreSQL).
+- **Backend (`backend/`)**: FastAPI, Agno multi-agent orchestration, Sarvam AI (`sarvam-105b` via `agno.models.sarvam`), Exa, Firecrawl, and Google Flights / Kayak tools.
 
-Make travel planning effortless and personal. No stress, no endless research—just a plan that feels crafted specifically for you.
+### Specialized AI Agents
 
----
+1. **Destination Explorer** — Researches landmarks, neighborhoods, and local highlights.
+2. **Flight Search Assistant** — Shortlists routes, schedules, and estimated fares.
+3. **Hotel Search Assistant** — Finds accommodations tailored to group size, rooms, and budget.
+4. **Culinary Guide** — Curates restaurants, local markets, and dietary-friendly dining options.
+5. **Itinerary Specialist** — Sequences morning, afternoon, and evening activities by traveler pace.
+6. **Budget Optimizer** — Audits total costs and suggests practical savings.
 
-## ⚙️ How It Works
+## Key Features
 
-1. **🎯 Input Your Vision** - Fill out a form with destination, dates, budget, travel style, and preferences
-2. **🤖 AI Agents Collaborate** - Specialized agents handle flights, hotels, activities, and budgeting in parallel
-3. **🗺️ Get Your Itinerary** - Receive a complete day-by-day plan with bookings, costs, and recommendations
+- **User-Scoped Auth & Data Protection**: Middleware protects `/plan`, `/plan/*`, and `/plans`, and every `/api/plan/*` and `/api/plans/*` endpoint verifies the Better Auth session and scopes queries strictly to `session.user.id`.
+- **8-Stage Live Progress Tracker**: Polls backend generation progress every 5 seconds and visualizes all 8 stages from initialization to finishing touches.
+- **Structured Results & Print Export**: Displays Day 1 immediately at the top with formatted Markdown guides (`@tailwindcss/typography`) and a print-ready itinerary layout (`Print / Save PDF`).
 
-### Key Features
-- **Personalized Planning** - Tailored to your travel style and interests
-- **Hidden Gems Discovery** - Beyond typical tourist spots using advanced search
-- **Smart Optimization** - Balances cost, time, and experience
-- **Complete Packages** - Everything from flights to dining recommendations
+## Local Setup
 
----
+### 1. Backend
 
-## 🛠️ Tech Stack
+```bash
+cd backend
+cp .env.example .env
+# Add SARVAM_API_KEY and database/tool keys to backend/.env
+uv sync
+uv run uvicorn main:app --reload --port 8000
+```
 
-**Frontend:** Next.js, React, TypeScript
-**Backend:** Python, FastAPI, PostgreSQL
-**AI:** Agno (agent coordination), Gemini (LLM), Exa (search), Firecrawl (web scraping)
-**APIs:** Google Flights, Kayak
+### 2. Frontend
 
----
+```bash
+cd client
+cp .env.example .env.local
+# Set DATABASE_URL, NEXT_PUBLIC_BASE_URL, and BACKEND_API_URL=http://localhost:8000
+pnpm install
+pnpm prisma generate
+pnpm prisma db push
+pnpm dev
+```
 
-## 📸 Visuals
+## Author
 
-![Image](https://github.com/user-attachments/assets/5fae2938-6d2c-4fc7-86be-d22bb84729a6)
-![Image](https://github.com/user-attachments/assets/1bd6e98f-ae32-47be-90a0-23ee6f06c613)
-![Image](https://github.com/user-attachments/assets/45db7d19-67ca-4c92-985f-79a7cb976b1c)
-![Image](https://github.com/user-attachments/assets/7a06c3de-281d-4820-a517-ea81137289d7)
-![Image](https://github.com/user-attachments/assets/523f0d02-8a72-4709-b3d4-5102f1d1b950)
-![Image](https://github.com/user-attachments/assets/dbab944a-7678-4eae-9ead-05f15c3de407)
-
----
-
-
-
-## 🤖 AI Agents
-
-Six specialized agents work together to create comprehensive travel plans:
-
-1. **🏛️ Destination Explorer** - Researches attractions, landmarks, and experiences
-2. **🏨 Hotel Search Agent** - Finds accommodations based on location, budget, and amenities
-3. **🍽️ Dining Agent** - Recommends restaurants and culinary experiences
-4. **💰 Budget Agent** - Handles cost optimization and financial planning
-5. **✈️ Flight Search Agent** - Plans air travel routes and comparisons
-6. **📅 Itinerary Specialist** - Creates detailed day-by-day schedules with optimal timing
+Built by **Avi** ([github.com/Avi974](https://github.com/Avi974)).

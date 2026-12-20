@@ -14,6 +14,8 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CalendarDays,
+  CheckCircle2,
+  Circle,
   Clock,
   DollarSign,
   Globe,
@@ -23,6 +25,7 @@ import {
   Moon,
   Paperclip,
   Plane,
+  Printer,
   Sun,
   Users,
   Heart,
@@ -32,6 +35,7 @@ import {
   Utensils,
   Receipt,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { format } from "date-fns";
 import { useParams } from "next/navigation";
@@ -165,6 +169,68 @@ const getPaceDescription = (pace?: number[]) => {
   };
   return descriptions[paceValue as keyof typeof descriptions] || "Balanced";
 };
+
+const GENERATION_STEPS = [
+  {
+    id: "init",
+    label: "Initializing travel plan",
+    description: "Preparing your trip parameters and agent team",
+    match: ["initializing", "generating plan", "restarting"],
+  },
+  {
+    id: "destination",
+    label: "Destination research",
+    description: "Exploring top landmarks, neighborhoods, and local highlights",
+    match: ["researching", "destination"],
+  },
+  {
+    id: "flights",
+    label: "Searching for flights",
+    description: "Comparing routes, schedules, and fares",
+    match: ["flight"],
+  },
+  {
+    id: "hotels",
+    label: "Finding hotels & stays",
+    description: "Matching accommodations to your style and budget",
+    match: ["hotel"],
+  },
+  {
+    id: "restaurants",
+    label: "Discovering restaurants",
+    description: "Curating local dining spots and culinary experiences",
+    match: ["restaurant", "dining"],
+  },
+  {
+    id: "itinerary",
+    label: "Building day-by-day itinerary",
+    description: "Sequencing activities, travel times, and daily pace",
+    match: ["itinerary", "day-by-day"],
+  },
+  {
+    id: "budget",
+    label: "Optimizing budget",
+    description: "Reviewing costs and suggesting smart savings",
+    match: ["budget"],
+  },
+  {
+    id: "finishing",
+    label: "Adding finishing touches",
+    description: "Formatting your complete travel guide",
+    match: ["finishing", "saved", "generated"],
+  },
+] as const;
+
+function getActiveStepIndex(currentStep?: string): number {
+  if (!currentStep) return 0;
+  const normalized = currentStep.toLowerCase();
+  for (let i = GENERATION_STEPS.length - 1; i >= 0; i--) {
+    if (GENERATION_STEPS[i].match.some((keyword) => normalized.includes(keyword))) {
+      return i;
+    }
+  }
+  return 0;
+}
 
 // Helper function to render status badge
 function StatusBadge({ status }: { status: TripDetails["status"] }) {
@@ -456,365 +522,222 @@ export default function TripDetailsPage() {
               <p className="text-xl text-muted-foreground mt-1">{trip.name}</p>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3 mt-3 md:mt-0">
             {polling && (
-              <div className="flex items-center text-sm text-muted-foreground">
+              <div className="flex items-center text-sm text-muted-foreground print:hidden no-print">
                 <Loader2 className="h-3 w-3 animate-spin mr-1" />
                 Updating...
               </div>
             )}
             <StatusBadge status={trip.status} />
+            {trip.status === "completed" && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.print()}
+                className="print:hidden no-print"
+              >
+                <Printer className="h-4 w-4 mr-2" />
+                Print / Save PDF
+              </Button>
+            )}
           </div>
+        </div>
+
+        {/* Compact one-line summary bar */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground pt-1">
+          {trip.startingLocation && trip.destination && (
+            <span className="flex items-center gap-1">
+              <Plane className="h-3.5 w-3.5 text-primary" />
+              {trip.startingLocation} → {trip.destination}
+            </span>
+          )}
+          <span className="flex items-center gap-1">
+            <CalendarDays className="h-3.5 w-3.5 text-primary" />
+            {formatDate(trip.travelDatesStart, trip.dateInputType)}
+            {trip.travelDatesEnd && trip.dateInputType === "picker"
+              ? ` – ${formatDate(trip.travelDatesEnd, trip.dateInputType)}`
+              : ""}
+            {trip.duration ? ` (${trip.duration} days)` : ""}
+          </span>
+          <span className="flex items-center gap-1">
+            <Users className="h-3.5 w-3.5 text-primary" />
+            {trip.adults} adult{trip.adults !== 1 ? "s" : ""}
+            {trip.children && trip.children > 0
+              ? `, ${trip.children} child${trip.children !== 1 ? "ren" : ""}`
+              : ""}
+          </span>
+          <span className="flex items-center gap-1">
+            <DollarSign className="h-3.5 w-3.5 text-primary" />
+            {formatCurrency(trip.budget, trip.budgetCurrency)}/person
+          </span>
+          <span className="flex items-center gap-1">
+            <Heart className="h-3.5 w-3.5 text-primary" />
+            {getPaceDescription(trip.pace)}
+          </span>
         </div>
       </header>
 
       <Separator />
 
-      {/* Trip Input Details Section */}
-      <section className="bg-muted/30 rounded-lg p-6 border border-border">
-        <h2 className="text-2xl font-semibold mb-4 flex items-center">
-          <Globe className="mr-3 h-6 w-6 text-primary" /> Trip Details
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Destination and Location */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center">
-                <MapPin className="h-4 w-4 mr-2 text-primary" />
-                Destination
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div>
-                  <span className="font-medium">To:</span>{" "}
-                  <span className="text-muted-foreground">
-                    {trip.destination}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-medium">From:</span>{" "}
-                  <span className="text-muted-foreground">
-                    {trip.startingLocation}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Dates and Duration */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center">
-                <CalendarDays className="h-4 w-4 mr-2 text-primary" />
-                Travel Dates
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div>
-                  <span className="font-medium">From:</span>{" "}
-                  <span className="text-muted-foreground">
-                    {formatDate(trip.travelDatesStart, trip.dateInputType)}
-                  </span>
-                </div>
-                {trip.travelDatesEnd && (
-                  <div>
-                    <span className="font-medium">To:</span>{" "}
-                    <span className="text-muted-foreground">
-                      {formatDate(trip.travelDatesEnd, trip.dateInputType)}
-                    </span>
-                  </div>
-                )}
-                {trip.duration && (
-                  <div>
-                    <span className="font-medium">Duration:</span>{" "}
-                    <span className="text-muted-foreground">
-                      {trip.duration} days
-                    </span>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Travelers */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center">
-                <Users className="h-4 w-4 mr-2 text-primary" />
-                Travelers
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div>
-                  <span className="font-medium">Type:</span>{" "}
-                  <span className="text-muted-foreground">
-                    {trip.travelingWith}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-medium">Group:</span>{" "}
-                  <span className="text-muted-foreground">
-                    {trip.adults} adult{trip.adults !== 1 ? "s" : ""}
-                    {trip.children && trip.children > 0
-                      ? `, ${trip.children} child${
-                          trip.children !== 1 ? "ren" : ""
-                        }`
-                      : ""}
-                  </span>
-                </div>
-                {trip.ageGroups && trip.ageGroups.length > 0 && (
-                  <div>
-                    <span className="font-medium">Ages:</span>{" "}
-                    <span className="text-muted-foreground">
-                      {trip.ageGroups.join(", ")}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Accommodation */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center">
-                <Home className="h-4 w-4 mr-2 text-primary" />
-                Accommodation
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div>
-                  <span className="font-medium">Type:</span>{" "}
-                  <span className="text-muted-foreground">
-                    {trip.travelStyle}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-medium">Rooms:</span>{" "}
-                  <span className="text-muted-foreground">{trip.rooms}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Budget */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center">
-                <DollarSign className="h-4 w-4 mr-2 text-primary" />
-                Budget
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div>
-                  <span className="font-medium">Amount:</span>{" "}
-                  <span className="text-muted-foreground">
-                    {formatCurrency(trip.budget, trip.budgetCurrency)} per
-                    person
-                  </span>
-                </div>
-                <div>
-                  <span className="font-medium">Flexible:</span>{" "}
-                  <span className="text-muted-foreground">
-                    {trip.budgetFlexible ? "Yes" : "No"}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Trip Style */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg flex items-center">
-                <Heart className="h-4 w-4 mr-2 text-primary" />
-                Trip Style
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div>
-                  <span className="font-medium">Pace:</span>{" "}
-                  <span className="text-muted-foreground">
-                    {getPaceDescription(trip.pace)}
-                  </span>
-                </div>
-                {trip.vibes && trip.vibes.length > 0 && (
-                  <div>
-                    <span className="font-medium block mb-1">Vibes:</span>
-                    <div className="flex flex-wrap gap-1">
-                      {trip.vibes.map((vibe) => (
-                        <Badge
-                          key={vibe}
-                          variant="secondary"
-                          className="text-xs"
-                        >
-                          {vibe}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {trip.priorities && trip.priorities.length > 0 && (
-                  <div>
-                    <span className="font-medium block mb-1">Priorities:</span>
-                    <div className="flex flex-wrap gap-1">
-                      {trip.priorities.map((priority) => (
-                        <Badge
-                          key={priority}
-                          variant="outline"
-                          className="text-xs"
-                        >
-                          {priority}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Additional Information */}
-        {(trip.interests ||
-          trip.beenThereBefore ||
-          trip.lovedPlaces ||
-          trip.additionalInfo) && (
-          <div className="mt-6">
-            <h3 className="text-xl font-semibold mb-3">
-              Additional Information
-            </h3>
-            <Card>
-              <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                {trip.interests && (
-                  <div>
-                    <h4 className="font-medium mb-1">Specific Interests:</h4>
-                    <p className="text-muted-foreground text-sm">
-                      {trip.interests}
-                    </p>
-                  </div>
-                )}
-                {trip.beenThereBefore && (
-                  <div>
-                    <h4 className="font-medium mb-1">Previous Visits:</h4>
-                    <p className="text-muted-foreground text-sm">
-                      {trip.beenThereBefore}
-                    </p>
-                  </div>
-                )}
-                {trip.lovedPlaces && (
-                  <div>
-                    <h4 className="font-medium mb-1">Loved Places:</h4>
-                    <p className="text-muted-foreground text-sm">
-                      {trip.lovedPlaces}
-                    </p>
-                  </div>
-                )}
-                {trip.additionalInfo && (
-                  <div className="md:col-span-2">
-                    <h4 className="font-medium mb-1">
-                      Additional Information:
-                    </h4>
-                    <p className="text-muted-foreground text-sm">
-                      {trip.additionalInfo}
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        )}
-      </section>
-
-      {/* Show loading message or itinerary based on status */}
+      {/* Show 8-step waiting screen or failed retry screen */}
       {(trip.status === "pending" ||
         trip.status === "in-progress" ||
         trip.status === "failed") && (
-        <div className="text-center py-10 border rounded-lg">
-          <Info size={48} className="text-muted-foreground mx-auto mb-4" />
-          <h2 className="text-xl font-semibold mb-2">
-            {trip.status === "pending" && "Trip Plan in Progress"}
-            {trip.status === "in-progress" && "Trip Plan is Being Generated"}
-            {trip.status === "failed" && "Failed to Generate Trip Plan"}
-          </h2>
-          <p className="text-muted-foreground">
-            {trip.status === "pending" &&
-              "Your trip itinerary is currently being planned. Please wait as we create your personalized travel plan."}
-            {trip.status === "in-progress" &&
-              "We are working on your trip details. This might take a few moments. The page will automatically update when your plan is ready."}
-            {trip.status === "failed" &&
-              "Something went wrong while generating your trip plan. Please try again or contact support."}
-          </p>
-
-          {/* Show current step when available */}
-          {(trip.status === "pending" || trip.status === "in-progress") &&
-            trip.current_step && (
-              <div className="mt-4 bg-muted/30 p-4 rounded-lg max-w-md mx-auto">
-                <h3 className="font-medium text-sm mb-1">Current Progress:</h3>
-                <p className="text-primary font-medium">{trip.current_step}</p>
-              </div>
-            )}
-
-          {(trip.status === "pending" || trip.status === "in-progress") && (
-            <div className="flex justify-center mt-4">
-              <div className="flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Updating automatically...
+        <div className="py-8 px-6 border rounded-lg bg-card">
+          {trip.status === "failed" ? (
+            <div className="text-center">
+              <Info size={48} className="text-destructive mx-auto mb-4" />
+              <h2 className="text-xl font-semibold mb-2">
+                Failed to Generate Trip Plan
+              </h2>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                Something went wrong while generating your trip plan. Please try
+                again.
+              </p>
+              <div className="flex justify-center mt-6">
+                <button
+                  onClick={retryTripPlan}
+                  disabled={retryLoading}
+                  className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90 transition-colors"
+                >
+                  {retryLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Retrying...
+                    </>
+                  ) : (
+                    <>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M21 2v6h-6"></path>
+                        <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                        <path d="M3 22v-6h6"></path>
+                        <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                      </svg>
+                      Retry Plan Generation
+                    </>
+                  )}
+                </button>
               </div>
             </div>
-          )}
+          ) : (
+            (() => {
+              const activeStepIndex = getActiveStepIndex(trip.current_step);
+              const progressPercent = Math.round(
+                ((activeStepIndex + 1) / GENERATION_STEPS.length) * 100
+              );
 
-          {/* Add retry button for failed plans */}
-          {trip.status === "failed" && (
-            <div className="flex justify-center mt-6">
-              <button
-                onClick={retryTripPlan}
-                disabled={retryLoading}
-                className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90 transition-colors"
-              >
-                {retryLoading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Retrying...
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M21 2v6h-6"></path>
-                      <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
-                      <path d="M3 22v-6h6"></path>
-                      <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
-                    </svg>
-                    Retry Plan Generation
-                  </>
-                )}
-              </button>
-            </div>
+              return (
+                <div className="max-w-2xl mx-auto space-y-6">
+                  <div className="text-center space-y-2">
+                    <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Step {activeStepIndex + 1} of {GENERATION_STEPS.length}
+                    </div>
+                    <h2 className="text-2xl font-semibold">
+                      Crafting Your Trip to {trip.destination}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      Our multi-agent team is researching flights, stays, dining,
+                      and your daily schedule. This page updates automatically
+                      every 5 seconds.
+                    </p>
+                  </div>
+
+                  {/* Progress bar */}
+                  <div className="space-y-1.5">
+                    <div className="w-full bg-muted rounded-full h-2.5 overflow-hidden">
+                      <div
+                        className="bg-primary h-2.5 rounded-full transition-all duration-500"
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+                    {trip.current_step && (
+                      <p className="text-xs text-muted-foreground text-right">
+                        {trip.current_step}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* 8-step checklist */}
+                  <div className="space-y-2.5">
+                    {GENERATION_STEPS.map((step, index) => {
+                      const isDone = index < activeStepIndex;
+                      const isCurrent = index === activeStepIndex;
+
+                      return (
+                        <div
+                          key={step.id}
+                          className={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${
+                            isCurrent
+                              ? "border-primary bg-primary/5"
+                              : isDone
+                              ? "border-green-500/30 bg-green-500/5"
+                              : "border-border/60 bg-muted/20 opacity-60"
+                          }`}
+                        >
+                          <div className="mt-0.5 flex-shrink-0">
+                            {isDone ? (
+                              <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
+                            ) : isCurrent ? (
+                              <Loader2 className="h-5 w-5 text-primary animate-spin" />
+                            ) : (
+                              <Circle className="h-5 w-5 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <p
+                                className={`text-sm font-medium ${
+                                  isCurrent
+                                    ? "text-primary"
+                                    : isDone
+                                    ? "text-foreground"
+                                    : "text-muted-foreground"
+                                }`}
+                              >
+                                {index + 1}. {step.label}
+                              </p>
+                              {isDone && (
+                                <span className="text-xs font-medium text-green-600 dark:text-green-400">
+                                  Done
+                                </span>
+                              )}
+                              {isCurrent && (
+                                <span className="text-xs font-medium text-primary">
+                                  In progress
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {step.description}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()
           )}
         </div>
       )}
 
-      {/* Show tabbed content when completed */}
+      {/* Show tabbed content first when completed so Day 1 is immediately on screen */}
       {trip.status === "completed" && (
         <Tabs defaultValue="itinerary" className="w-full">
-          <TabsList className="mb-4 flex w-full justify-start overflow-auto">
+          <TabsList className="mb-4 flex w-full justify-start overflow-auto print:hidden no-print">
             <TabsTrigger value="itinerary" className="flex items-center">
               <CalendarDays className="h-4 w-4 mr-2" /> Itinerary
             </TabsTrigger>
@@ -849,7 +772,7 @@ export default function TripDetailsPage() {
                     {trip.itinerary.day_by_day_plan.map((dayPlan) => (
                       <Card
                         key={dayPlan.day}
-                        className="overflow-hidden border-l-4 border-l-primary"
+                        className="overflow-hidden border-l-4 border-l-primary print-avoid-break"
                       >
                         <CardHeader className="bg-muted/50 pb-3">
                           <div className="flex items-center justify-between">
@@ -874,7 +797,7 @@ export default function TripDetailsPage() {
                             )}
                           </div>
                         </CardHeader>
-                        <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <CardContent className="pt-0 grid grid-cols-1 md:grid-cols-3 gap-6">
                           <div className="bg-muted/30 p-4 rounded-lg border border-border">
                             <div className="flex items-center mb-3">
                               <Sun className="h-5 w-5 mr-2 text-yellow-500" />
@@ -1403,6 +1326,269 @@ export default function TripDetailsPage() {
           </TabsContent>
         </Tabs>
       )}
+
+      {/* Trip Input Details Section (placed below tabs and hidden on print) */}
+      <section className="bg-muted/30 rounded-lg p-6 border border-border print:hidden no-print">
+        <h2 className="text-2xl font-semibold mb-4 flex items-center">
+          <Globe className="mr-3 h-6 w-6 text-primary" /> Trip Details
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Destination and Location */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg flex items-center">
+                <MapPin className="h-4 w-4 mr-2 text-primary" />
+                Destination
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <div>
+                  <span className="font-medium">To:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {trip.destination}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-medium">From:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {trip.startingLocation}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Dates and Duration */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg flex items-center">
+                <CalendarDays className="h-4 w-4 mr-2 text-primary" />
+                Travel Dates
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <div>
+                  <span className="font-medium">From:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {formatDate(trip.travelDatesStart, trip.dateInputType)}
+                  </span>
+                </div>
+                {trip.travelDatesEnd && (
+                  <div>
+                    <span className="font-medium">To:</span>{" "}
+                    <span className="text-muted-foreground">
+                      {formatDate(trip.travelDatesEnd, trip.dateInputType)}
+                    </span>
+                  </div>
+                )}
+                {trip.duration && (
+                  <div>
+                    <span className="font-medium">Duration:</span>{" "}
+                    <span className="text-muted-foreground">
+                      {trip.duration} days
+                    </span>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Travelers */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg flex items-center">
+                <Users className="h-4 w-4 mr-2 text-primary" />
+                Travelers
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <div>
+                  <span className="font-medium">Type:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {trip.travelingWith}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-medium">Group:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {trip.adults} adult{trip.adults !== 1 ? "s" : ""}
+                    {trip.children && trip.children > 0
+                      ? `, ${trip.children} child${
+                          trip.children !== 1 ? "ren" : ""
+                        }`
+                      : ""}
+                  </span>
+                </div>
+                {trip.ageGroups && trip.ageGroups.length > 0 && (
+                  <div>
+                    <span className="font-medium">Ages:</span>{" "}
+                    <span className="text-muted-foreground">
+                      {trip.ageGroups.join(", ")}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Accommodation */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg flex items-center">
+                <Home className="h-4 w-4 mr-2 text-primary" />
+                Accommodation
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <div>
+                  <span className="font-medium">Type:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {trip.travelStyle}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-medium">Rooms:</span>{" "}
+                  <span className="text-muted-foreground">{trip.rooms}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Budget */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg flex items-center">
+                <DollarSign className="h-4 w-4 mr-2 text-primary" />
+                Budget
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <div>
+                  <span className="font-medium">Amount:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {formatCurrency(trip.budget, trip.budgetCurrency)} per
+                    person
+                  </span>
+                </div>
+                <div>
+                  <span className="font-medium">Flexible:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {trip.budgetFlexible ? "Yes" : "No"}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Trip Style */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg flex items-center">
+                <Heart className="h-4 w-4 mr-2 text-primary" />
+                Trip Style
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <div>
+                  <span className="font-medium">Pace:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {getPaceDescription(trip.pace)}
+                  </span>
+                </div>
+                {trip.vibes && trip.vibes.length > 0 && (
+                  <div>
+                    <span className="font-medium block mb-1">Vibes:</span>
+                    <div className="flex flex-wrap gap-1">
+                      {trip.vibes.map((vibe) => (
+                        <Badge
+                          key={vibe}
+                          variant="secondary"
+                          className="text-xs"
+                        >
+                          {vibe}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {trip.priorities && trip.priorities.length > 0 && (
+                  <div>
+                    <span className="font-medium block mb-1">Priorities:</span>
+                    <div className="flex flex-wrap gap-1">
+                      {trip.priorities.map((priority) => (
+                        <Badge
+                          key={priority}
+                          variant="outline"
+                          className="text-xs"
+                        >
+                          {priority}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Additional Information */}
+        {(trip.interests ||
+          trip.beenThereBefore ||
+          trip.lovedPlaces ||
+          trip.additionalInfo) && (
+          <div className="mt-6">
+            <h3 className="text-xl font-semibold mb-3">
+              Additional Information
+            </h3>
+            <Card>
+              <CardContent className="pt-0 grid grid-cols-1 md:grid-cols-2 gap-4">
+                {trip.interests && (
+                  <div>
+                    <h4 className="font-medium mb-1">Specific Interests:</h4>
+                    <p className="text-muted-foreground text-sm">
+                      {trip.interests}
+                    </p>
+                  </div>
+                )}
+                {trip.beenThereBefore && (
+                  <div>
+                    <h4 className="font-medium mb-1">Previous Visits:</h4>
+                    <p className="text-muted-foreground text-sm">
+                      {trip.beenThereBefore}
+                    </p>
+                  </div>
+                )}
+                {trip.lovedPlaces && (
+                  <div>
+                    <h4 className="font-medium mb-1">Loved Places:</h4>
+                    <p className="text-muted-foreground text-sm">
+                      {trip.lovedPlaces}
+                    </p>
+                  </div>
+                )}
+                {trip.additionalInfo && (
+                  <div className="md:col-span-2">
+                    <h4 className="font-medium mb-1">
+                      Additional Information:
+                    </h4>
+                    <p className="text-muted-foreground text-sm">
+                      {trip.additionalInfo}
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

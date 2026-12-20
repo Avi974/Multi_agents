@@ -28,6 +28,21 @@ export default function AuthPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }
 
+  function getRedirectTarget() {
+    if (typeof window === "undefined") return "/plan";
+    const callbackUrl = new URLSearchParams(window.location.search).get(
+      "callbackUrl"
+    );
+    if (
+      callbackUrl &&
+      callbackUrl.startsWith("/") &&
+      !callbackUrl.startsWith("//")
+    ) {
+      return callbackUrl;
+    }
+    return "/plan";
+  }
+
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
     setIsLoading(true);
@@ -43,8 +58,8 @@ export default function AuthPage() {
         return;
       }
 
-      toast.success("Welcome back! Redirecting to your dashboard...");
-      router.push("/plan");
+      toast.success("Welcome back! Redirecting...");
+      router.push(getRedirectTarget());
     } catch (error) {
       toast.error("An unexpected error occurred");
       console.error("Sign in failed:", error);
@@ -70,7 +85,7 @@ export default function AuthPage() {
       }
 
       toast.success("Account created successfully! Redirecting...");
-      router.push("/plan");
+      router.push(getRedirectTarget());
     } catch (error) {
       toast.error("An unexpected error occurred");
       console.error("Sign up failed:", error);

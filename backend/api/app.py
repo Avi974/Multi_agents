@@ -36,8 +36,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="TripCraft AI API",
-    description="API for running intelligent trip planning in the background",
+    title="Wayfarer AI API",
+    description="API for running intelligent multi-agent trip planning in the background",
     version="0.1.0",
     lifespan=lifespan,
 )

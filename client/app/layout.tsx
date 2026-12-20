@@ -11,8 +11,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "TripCraft AI",
-  description: "Your Journey, Perfectly Crafted with Intelligence",
+  title: "Wayfarer AI",
+  description: "Multi-agent travel planning tailored to your journey",
 };
 
 export default function RootLayout({

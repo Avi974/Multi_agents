@@ -15,6 +15,6 @@ setup_logging(console_level="INFO")
 from api.app import app
 
 if __name__ == "__main__":
-    logger.info("Starting TripCraft AI API server")
+    logger.info("Starting Wayfarer AI API server")
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
