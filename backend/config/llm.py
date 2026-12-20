@@ -18,14 +18,14 @@ def _build_models():
             api_key=sarvam_key,
             reasoning_effort=reasoning_effort,
             temperature=0.3,
-            max_tokens=8096,
+            max_tokens=16384,
         )
         secondary = Sarvam(
             id=sarvam_model_id,
             api_key=sarvam_key,
             reasoning_effort=reasoning_effort,
             temperature=0.1,
-            max_tokens=8096,
+            max_tokens=16384,
         )
         return primary, secondary, secondary
 
