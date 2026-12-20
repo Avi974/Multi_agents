@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
@@ -10,6 +11,11 @@ import { Luggage } from "lucide-react";
 export default function Header() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   async function handleLogout() {
     try {
@@ -43,9 +49,9 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-4">
-            {isPending ? (
+            {mounted && isPending ? (
               <div className="text-sm text-muted-foreground">Loading...</div>
-            ) : session?.user ? (
+            ) : mounted && session?.user ? (
               <div className="flex items-center gap-4">
                 <div className="text-sm">
                   <span className="text-muted-foreground">Welcome, </span>
