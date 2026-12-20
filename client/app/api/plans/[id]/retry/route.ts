@@ -1,36 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
 
 export async function POST(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   let tripPlanId: string | undefined;
 
   try {
-    const session = await auth.api.getSession({
-      headers: request.headers,
-    });
-
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Unauthorized",
-        },
-        { status: 401 }
-      );
-    }
-
     const { id } = await params;
     tripPlanId = id;
 
-    const tripPlan = await prisma.tripPlan.findFirst({
-      where: {
-        id,
-        userId: session.user.id,
-      },
+    const tripPlan = await prisma.tripPlan.findUnique({
+      where: { id },
       include: {
         status: true,
         output: true,
@@ -44,6 +26,17 @@ export async function POST(
           message: "Trip plan not found",
         },
         { status: 404 }
+      );
+    }
+
+    const backendUrl = process.env.BACKEND_API_URL;
+    if (!backendUrl) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "BACKEND_API_URL is not configured on the server",
+        },
+        { status: 500 }
       );
     }
 
@@ -91,16 +84,13 @@ export async function POST(
       },
     };
 
-    const backendResponse = await fetch(
-      `${process.env.BACKEND_API_URL}/api/plan/trigger`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
-      }
-    );
+    const backendResponse = await fetch(`${backendUrl}/api/plan/trigger`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(requestBody),
+    });
 
     if (!backendResponse.ok) {
       await prisma.tripPlanStatus.update({

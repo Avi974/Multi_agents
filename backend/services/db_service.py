@@ -43,6 +43,12 @@ async def initialize_db_pool(pool_size: int = 10, max_overflow: int = 20) -> Non
 
     logger.info("Initializing SQLAlchemy engine and session factory")
 
+    if not DATABASE_URL:
+        raise ValueError(
+            "DATABASE_URL environment variable is not set. "
+            "Configure it in backend/.env before starting the server."
+        )
+
     try:
         _engine = create_async_engine(
             DATABASE_URL,

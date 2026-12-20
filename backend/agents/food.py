@@ -1,12 +1,15 @@
+import os
 from agno.tools.exa import ExaTools
 from config.llm import model
 from agno.agent import Agent
+
+_dining_tools = [ExaTools()] if os.getenv("EXA_API_KEY") else []
 
 dining_agent = Agent(
     name="Culinary Guide",
     role="Research dining and food experiences when asked by team leader",
     model=model,
-    tools=[ExaTools()],
+    tools=_dining_tools,
     description="You research restaurants, food markets, culinary experiences, and dining options when assigned by the team leader.",
     instructions=[
         "# Culinary Research and Recommendation Assistant",

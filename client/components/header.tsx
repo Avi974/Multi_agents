@@ -1,33 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { authClient } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { Luggage } from "lucide-react";
+import { Luggage, Plane } from "lucide-react";
 
 export default function Header() {
-  const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  async function handleLogout() {
-    try {
-      await authClient.signOut();
-      toast.success("Logged out successfully");
-      router.push("/");
-    } catch (error) {
-      toast.error("Failed to log out");
-      console.error("Logout error:", error);
-    }
-  }
-
   return (
     <header className="bg-card shadow-sm print:hidden no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -48,35 +25,13 @@ export default function Header() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-4">
-            {mounted && isPending ? (
-              <div className="text-sm text-muted-foreground">Loading...</div>
-            ) : mounted && session?.user ? (
-              <div className="flex items-center gap-4">
-                <div className="text-sm">
-                  <span className="text-muted-foreground">Welcome, </span>
-                  <span className="font-medium">
-                    {session.user.name || session.user.email}
-                  </span>
-                </div>
-                <Button variant="outline" size="sm" onClick={handleLogout}>
-                  Logout
-                </Button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3">
-                <Link href="/auth">
-                  <Button variant="outline" size="sm">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link href="/plan">
-                  <Button className="bg-primary hover:bg-primary/90">
-                    Get Started
-                  </Button>
-                </Link>
-              </div>
-            )}
+          <div className="flex items-center gap-3">
+            <Link href="/plan">
+              <Button className="bg-primary hover:bg-primary/90">
+                <Plane className="w-4 h-4 mr-2" />
+                Plan a Trip
+              </Button>
+            </Link>
           </div>
         </div>
       </div>

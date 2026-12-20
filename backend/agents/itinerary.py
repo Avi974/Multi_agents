@@ -1,3 +1,4 @@
+import os
 from agno.agent import Agent
 from agno.tools.exa import ExaTools
 from agno.tools.firecrawl import FirecrawlTools
@@ -7,15 +8,16 @@ from typing import Optional
 from datetime import datetime, timedelta
 from textwrap import dedent
 
+_itinerary_tools = [ReasoningTools(add_instructions=True)]
+if os.getenv("EXA_API_KEY"):
+    _itinerary_tools.append(ExaTools(num_results=8))
+if os.getenv("FIRECRAWL_API_KEY"):
+    _itinerary_tools.append(FirecrawlTools(formats=["markdown"]))
 
 itinerary_agent = Agent(
     name="Itinerary Specialist",
     model=model,
-    tools=[
-        ExaTools(num_results=8),
-        FirecrawlTools(formats=["markdown"]),
-        ReasoningTools(add_instructions=True),
-    ],
+    tools=_itinerary_tools,
     markdown=True,
     description=dedent(
         """\

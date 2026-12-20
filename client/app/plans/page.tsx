@@ -106,10 +106,6 @@ export default function Plans() {
       setLoading(true);
       setError(null);
       const response = await fetch("/api/plans");
-      if (response.status === 401) {
-        window.location.href = "/auth?callbackUrl=/plans";
-        return;
-      }
       const data = await response.json();
 
       if (data.success) {

@@ -146,6 +146,18 @@ const formatCurrency = (amount?: number, currency?: string) => {
   return `${symbols[currency || "USD"] || "$"}${amount.toLocaleString()}`;
 };
 
+const formatDayDate = (dateStr: string) => {
+  const parsed = new Date(dateStr);
+  if (Number.isNaN(parsed.getTime())) {
+    return dateStr;
+  }
+  return parsed.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+};
+
 const formatDate = (dateString?: string, inputType?: string) => {
   if (!dateString || inputType === "text") {
     return dateString || "Flexible dates";
@@ -769,7 +781,7 @@ export default function TripDetailsPage() {
                     Itinerary
                   </h2>
                   <div className="grid grid-cols-1 gap-6">
-                    {trip.itinerary.day_by_day_plan.map((dayPlan) => (
+                    {(trip.itinerary.day_by_day_plan || []).map((dayPlan) => (
                       <Card
                         key={dayPlan.day}
                         className="overflow-hidden border-l-4 border-l-primary print-avoid-break"
@@ -785,14 +797,7 @@ export default function TripDetailsPage() {
                             {dayPlan.date && (
                               <Badge variant="outline" className="ml-auto">
                                 <CalendarDays className="mr-1 h-3 w-3" />
-                                {new Date(dayPlan.date).toLocaleDateString(
-                                  undefined,
-                                  {
-                                    year: "numeric",
-                                    month: "long",
-                                    day: "numeric",
-                                  }
-                                )}
+                                {formatDayDate(dayPlan.date)}
                               </Badge>
                             )}
                           </div>

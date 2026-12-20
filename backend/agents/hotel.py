@@ -1,16 +1,20 @@
+import os
 from agno.agent import Agent
 from tools.kayak_hotel import kayak_hotel_url_generator
 from tools.scrape import scrape_website
 from config.llm import model
 from models.hotel import HotelResult, HotelResults
 
+_hotel_tools = (
+    [scrape_website, kayak_hotel_url_generator]
+    if os.getenv("FIRECRAWL_API_KEY")
+    else [kayak_hotel_url_generator]
+)
+
 hotel_search_agent = Agent(
     name="Hotel Search Assistant",
     model=model,
-    tools=[
-        scrape_website,
-        kayak_hotel_url_generator,
-    ],
+    tools=_hotel_tools,
     instructions=[
         "# Hotel Search and Data Extraction Assistant",
         "",

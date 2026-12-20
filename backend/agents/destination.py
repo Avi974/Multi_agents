@@ -1,16 +1,14 @@
+import os
 from agno.agent import Agent
 from agno.tools.exa import ExaTools
-from agno.tools.firecrawl import FirecrawlTools
 from config.llm import model
+
+_destination_tools = [ExaTools(num_results=10)] if os.getenv("EXA_API_KEY") else []
 
 destination_agent = Agent(
     name="Destination Explorer",
     model=model,
-    tools=[
-        ExaTools(
-            num_results=10,
-        ),
-    ],
+    tools=_destination_tools,
     description="You are a destination research agent that focuses on recommending mainstream tourist attractions and classic experiences that most travelers would enjoy. You prioritize well-known landmarks and popular activities while keeping recommendations general and widely appealing.",
     instructions=[
         "1. Focus on mainstream attractions with thoughtful guidance:",
