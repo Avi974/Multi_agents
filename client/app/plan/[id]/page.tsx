@@ -924,7 +924,7 @@ export default function TripDetailsPage() {
                 </CardHeader>
                 <CardContent className="pt-6">
                   <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-bold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg">
-                    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+                    <ReactMarkdown remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkBreaks]}>
                       {trip.destination_agent_response}
                     </ReactMarkdown>
                   </div>
@@ -1216,7 +1216,10 @@ export default function TripDetailsPage() {
                     <CardContent className="pt-6">
                       <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-bold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg">
                         <ReactMarkdown
-                          remarkPlugins={[remarkGfm, remarkBreaks]}
+                          remarkPlugins={[
+                            [remarkGfm, { singleTilde: false }],
+                            remarkBreaks,
+                          ]}
                         >
                           {trip.restaurant_agent_response}
                         </ReactMarkdown>
@@ -1308,7 +1311,7 @@ export default function TripDetailsPage() {
                 </CardHeader>
                 <CardContent className="pt-6">
                   <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-bold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg">
-                    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+                    <ReactMarkdown remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkBreaks]}>
                       {trip.budget_agent_response}
                     </ReactMarkdown>
                   </div>
