@@ -29,16 +29,7 @@ export async function POST(
       );
     }
 
-    const backendUrl = process.env.BACKEND_API_URL;
-    if (!backendUrl) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "BACKEND_API_URL is not configured on the server",
-        },
-        { status: 500 }
-      );
-    }
+    const backendUrl = process.env.BACKEND_API_URL || "http://localhost:8000";
 
     await prisma.tripPlanStatus.upsert({
       where: { tripPlanId: id },
