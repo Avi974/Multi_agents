@@ -1,7 +1,6 @@
 import os
 from agno.agent import Agent
 from agno.tools.exa import ExaTools
-from agno.tools.firecrawl import FirecrawlTools
 from agno.tools.reasoning import ReasoningTools
 from config.llm import model
 from typing import Optional
@@ -12,7 +11,12 @@ _itinerary_tools = [ReasoningTools(add_instructions=True)]
 if os.getenv("EXA_API_KEY"):
     _itinerary_tools.append(ExaTools(num_results=8))
 if os.getenv("FIRECRAWL_API_KEY"):
-    _itinerary_tools.append(FirecrawlTools(formats=["markdown"]))
+    try:
+        from agno.tools.firecrawl import FirecrawlTools
+
+        _itinerary_tools.append(FirecrawlTools(formats=["markdown"]))
+    except ImportError:
+        pass
 
 itinerary_agent = Agent(
     name="Itinerary Specialist",
